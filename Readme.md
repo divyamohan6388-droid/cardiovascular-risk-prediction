@@ -1,104 +1,192 @@
-# Reliable and Explainable Machine Learning for Cardiovascular Disease Classification
+# Beyond Predictive Performance: Evaluating Prediction and Feature-Importance Stability in Small-Sample Clinical Machine Learning
 
-An undergraduate research-oriented machine learning project exploring cardiovascular disease classification using statistical analysis, Logistic Regression, model evaluation, and model interpretability.
+An empirical research investigating the reliability, stability, and interpretability of machine learning models trained on small clinical datasets.
 
 ## Overview
 
-Machine learning models can identify patterns in medical datasets, but reliable modelling requires more than achieving high predictive performance. Understanding data quality, preventing data leakage, evaluating model stability, and interpreting model behaviour are equally important.
+Machine learning models can achieve promising predictive performance on small clinical datasets. However, high accuracy or ROC-AUC alone does not necessarily indicate that a model is reliable.
 
-This project investigates the application of interpretable machine learning to cardiovascular disease classification using the UCI Heart Disease dataset.
+Predictions may vary when the training data changes, and the features identified as important may not remain consistent across different training samples.
 
-The primary objective is to develop a reproducible machine learning pipeline, evaluate its predictive performance, and examine how different patient characteristics are associated with the model's predictions.
+This project investigates these challenges by examining predictive performance, patient-level prediction stability, feature-importance stability, and the effect of training sample size.
 
-**Project status:** Core modelling, evaluation, and interpretation experiments completed. Further validation and analysis remain future work.
+The study builds upon an existing cardiovascular disease classification pipeline and extends the investigation towards a broader empirical analysis across multiple small clinical datasets.
+
+**Project status:** Initial cardiovascular disease classification experiments completed. Extended stability and multi-dataset experiments are planned and under development.
+
+## Research Question
+
+**How stable are machine learning predictions and feature-importance estimates when models are trained on small clinical datasets, and how does this stability vary across algorithms and training sample sizes?**
 
 ## Research Objectives
 
-- Explore the dataset and examine relationships between clinical attributes and recorded disease status.
-- Investigate missing values, feature distributions, and class balance.
-- Develop a leakage-aware preprocessing and classification pipeline.
-- Evaluate Logistic Regression using stratified cross-validation.
-- Compare Logistic Regression with Random Forest as a baseline alternative.
-- Investigate model selection through hyperparameter tuning.
-- Interpret model coefficients using odds ratios.
-- Examine coefficient uncertainty through bootstrap resampling.
-- Assess the sensitivity of model coefficients to regularisation strength.
+1. Evaluate predictive performance across different machine learning algorithms.
+2. Investigate patient-level prediction variability across bootstrap-trained models.
+3. Measure the consistency of feature-importance estimates across repeated training samples.
+4. Examine the effect of training sample size on predictive and feature-ranking stability.
+5. Compare model discrimination and probability calibration.
+6. Investigate the sensitivity of model interpretations to regularisation and model choice.
+7. Evaluate whether the observed patterns are consistent across different clinical datasets.
 
-## Dataset
+## Research Datasets
 
-**Source:** [UCI Machine Learning Repository – Heart Disease Dataset](https://archive.ics.uci.edu/dataset/45/heart+disease)
 
-The project uses the Cleveland subset of the UCI Heart Disease dataset.
+| Dataset | Observations | Features | Status |
+|---|---:|---:|---|
+| UCI Heart Disease (Cleveland) | 303 | 13 | Initial analysis completed |
+| Pima Indians Diabetes | 768 | 8 | Planned |
+| Breast Cancer Wisconsin (Diagnostic) | 569 | 30 | Planned |
 
-| Property | Description |
-|---|---|
-| Observations | 303 |
-| Input features | 13 |
-| Original target | `num` |
-| Binary target | 0 or 1 |
-| Missing values | 6 cells |
-| Classification task | Binary classification |
 
-The original target variable contains values from 0 to 4. For this project, it is converted into a binary target:
+**Dataset sources:**
 
-- `0`: No recorded disease
-- `1`: Recorded disease (`num > 0`)
+- [UCI Heart Disease Dataset](https://archive.ics.uci.edu/dataset/45/heart+disease)
+- [Pima Indians Diabetes Dataset](https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database)
+- [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)
 
-**Important:** This target represents recorded disease status in the dataset. The model is not designed to predict future cardiovascular risk, provide a clinical diagnosis, or replace medical assessment.
-
-## Methodology
+## Research Methodology
 
 ### 1. Exploratory Data Analysis
 
-The initial analysis examined:
+The initial cardiovascular dataset analysis includes:
 
 - Dataset structure and descriptive statistics.
-- Missing-value distribution.
+- Missing-value analysis.
 - Numerical and categorical feature distributions.
-- Binary target distribution.
-- Associations between selected features and the target.
+- Target distribution and class balance.
+- Statistical association analysis.
 
-A chi-square test was conducted to investigate the association between chest pain type (`cp`) and the binary target.
-
-The analysis found a statistically significant association:
-
-- Chi-square statistic: 81.816
-- Degrees of freedom: 3
-- p-value: 1.25171 × 10⁻¹⁷
-
-This indicates an association within the dataset, not a causal relationship.
+A chi-square test was conducted to examine the association between chest pain type and the binary target.
 
 ### 2. Data Preprocessing
 
-The dataset was divided using an 80:20 stratified train-test split with `random_state=42`.
+The initial cardiovascular classification pipeline uses:
 
-| Dataset | Observations |
+- Stratified train-test splitting.
+- Median imputation for numerical features.
+- Most-frequent-value imputation for categorical features.
+- Standard scaling for numerical features.
+- One-hot encoding for categorical features.
+
+Preprocessing is integrated into Scikit-learn pipelines to reduce the risk of data leakage during cross-validation.
+
+### 3. Predictive Modelling
+
+The initial experiments compare:
+
+- Logistic Regression.
+- Random Forest.
+
+Planned extensions include:
+
+- L1-regularised Logistic Regression.
+- L2-regularised Logistic Regression.
+- XGBoost.
+
+Model performance will be evaluated using:
+
+- Accuracy.
+- Precision.
+- Recall.
+- F1-score.
+- ROC-AUC.
+
+### 4. Prediction Stability Analysis
+
+A bootstrap-based experimental framework is planned to investigate how predictions change when models are trained on different resampled versions of the training data.
+
+The proposed procedure involves:
+
+1. Generating bootstrap samples from the training set.
+2. Training a model independently on each sample.
+3. Evaluating each trained model on the same fixed evaluation observations.
+4. Recording patient-level predicted probabilities.
+5. Quantifying prediction variability.
+
+Planned measurements include:
+
+- Mean predicted probability.
+- Standard deviation of predicted probabilities.
+- Percentile-based uncertainty intervals.
+
+This analysis will help investigate the sensitivity of individual predictions to changes in training samples.
+
+### 5. Feature-Importance Stability Analysis
+
+The project will investigate whether machine learning models consistently identify the same important features across repeated training samples.
+
+Planned interpretation methods include:
+
+- Logistic Regression coefficients.
+- Permutation Feature Importance.
+- SHAP values.
+
+Feature-ranking consistency will be investigated using:
+
+**Jaccard Similarity**
+
+To measure the overlap between top-K feature sets across bootstrap models.
+
+**Kendall's Tau**
+
+To examine consistency in feature-ranking order.
+
+The analysis will focus on both feature-selection consistency and ranking stability.
+
+### 6. Sample-Size Sensitivity Experiments
+
+The effect of training sample size on model stability will be investigated using repeated subsampling experiments.
+
+Planned training-data proportions:
+
+- 30%
+- 50%
+- 70%
+- 100%
+
+For each sample size, repeated model training and evaluation will be used to examine changes in:
+
+- Predictive performance.
+- Patient-level prediction variability.
+- Feature-importance consistency.
+- Probability calibration.
+
+### 7. Calibration and Predictive Uncertainty
+
+Predictive performance alone does not establish whether predicted probabilities are reliable.
+
+The planned calibration analysis includes:
+
+- Brier Score.
+- Calibration curves.
+- Expected Calibration Error (ECE).
+- Additional probability calibration diagnostics where appropriate.
+
+The study will investigate whether models with similar discrimination performance differ in probability calibration and prediction stability.
+
+## Initial Experimental Results: UCI Heart Disease
+
+The following results are from the completed initial cardiovascular classification experiments. They are not results of the planned multi-dataset stability study.
+
+**Dataset characteristics**
+
+| Property | Value |
 |---|---:|
-| Training set | 242 |
-| Testing set | 61 |
+| Observations | 303 |
+| Input features | 13 |
+| Training observations | 242 |
+| Testing observations | 61 |
 
-A Scikit-learn preprocessing pipeline was implemented.
+The original target variable `num` was converted into a binary classification target:
 
-**Numerical features**
-- Median imputation
-- Standard scaling
+- `0`: No recorded disease.
+- `1`: Recorded disease (`num > 0`).
 
-**Categorical features**
-- Most-frequent-value imputation
-- One-hot encoding with unknown-category handling
+This target represents recorded disease status in the dataset, not future cardiovascular risk or a clinical diagnosis.
 
-Preprocessing was incorporated into the modelling pipeline to prevent information leakage during cross-validation.
+### Initial Model Comparison
 
-### 3. Model Development and Evaluation
-
-Two classification algorithms were evaluated:
-
-- Logistic Regression
-- Random Forest
-
-Both models were evaluated using five-fold stratified cross-validation.
-
-#### Cross-validation results
+Five-fold stratified cross-validation:
 
 | Metric | Logistic Regression | Random Forest |
 |---|---:|---:|
@@ -108,29 +196,19 @@ Both models were evaluated using five-fold stratified cross-validation.
 | F1-score | 0.825 ± 0.007 | 0.796 ± 0.036 |
 | ROC-AUC | 0.902 ± 0.014 | 0.894 ± 0.033 |
 
-Logistic Regression achieved stronger mean accuracy, precision, F1-score, and ROC-AUC, while Random Forest achieved slightly higher mean recall.
+Logistic Regression achieved stronger mean accuracy, precision, F1-score, and ROC-AUC. Random Forest achieved slightly higher mean recall.
 
-Logistic Regression also showed lower fold-to-fold variability across the reported metrics.
+### Hyperparameter Tuning
 
-Based on these results, Logistic Regression was selected for further analysis.
-
-### 4. Hyperparameter Tuning
-
-GridSearchCV was used to investigate the regularisation parameter `C` for Logistic Regression.
-
-The search evaluated:
+GridSearchCV was used to investigate the Logistic Regression regularisation parameter:
 
 `C = [0.001, 0.01, 0.1, 1, 10, 100]`
 
-The selection criterion was ROC-AUC using five-fold stratified cross-validation.
+Best parameter: `C = 1`
 
-**Best parameter:** `C = 1`
+Best mean cross-validation ROC-AUC: `0.9025`
 
-**Best mean cross-validation ROC-AUC:** 0.9025
-
-The selected model was subsequently evaluated on the held-out test set.
-
-#### Final held-out test performance
+### Held-Out Test Performance
 
 | Metric | Score |
 |---|---:|
@@ -140,71 +218,17 @@ The selected model was subsequently evaluated on the held-out test set.
 | F1-score | 0.881 |
 | ROC-AUC | 0.966 |
 
-**Confusion matrix**
+These results represent an initial internal evaluation on a relatively small dataset. Independent external validation is required before drawing conclusions about performance on other populations.
 
-| | Predicted: 0 | Predicted: 1 |
-|---|---:|---:|
-| Actual: 0 | 28 | 5 |
-| Actual: 1 | 2 | 26 |
+## Initial Model Interpretability Experiments
 
-The held-out test set was not used for hyperparameter selection.
+The completed cardiovascular analysis includes Logistic Regression coefficient interpretation.
 
-These results are internal estimates from a relatively small dataset. Independent external validation is required before drawing conclusions about performance on other populations.
+Two separately fitted models were used for the numerical and categorical odds-ratio analyses.
 
-### 5. Model Interpretability
+The numerical feature analysis used standardised predictors. The categorical feature analysis used a separate reference-category encoding model.
 
-Logistic Regression was selected partly because its coefficients provide a relatively interpretable representation of how input features relate to the model's predicted class.
-
-Two coefficient analyses were conducted using separately fitted models.
-
-**Numerical feature analysis**
-
-Numerical predictors were standardised before fitting. Their odds ratios therefore represent the change in modelled odds associated with a one-standard-deviation increase in the corresponding feature.
-
-| Feature | Odds Ratio |
-|---|---:|
-| trestbps | 1.406 |
-| oldpeak | 1.296 |
-| chol | 1.196 |
-| age | 0.941 |
-| thalach | 0.689 |
-
-**Categorical feature analysis**
-
-A separate reference-category model was fitted using one-hot encoding with the first category dropped.
-
-Some of the resulting odds ratios were:
-
-| Feature | Odds Ratio |
-|---|---:|
-| ca_1.0 | 4.339 |
-| ca_2.0 | 4.274 |
-| cp_4.0 | 3.840 |
-| thal_7.0 | 3.531 |
-| sex_1.0 | 3.392 |
-| ca_3.0 | 3.046 |
-| slope_2.0 | 2.229 |
-| exang_1.0 | 1.587 |
-
-Categorical odds ratios are relative to the corresponding omitted reference categories.
-
-These numerical and categorical results come from two separately fitted models and should not be interpreted as coefficients from one shared model.
-
-Odds ratios describe model associations, not causal effects or clinical importance.
-
-### 6. Bootstrap Uncertainty Analysis
-
-Bootstrap resampling was used to examine the variability of Logistic Regression coefficients.
-
-The analysis involved:
-
-- 300 bootstrap resamples.
-- Sampling with replacement from the training set.
-- A fixed sample size of 242 observations per resample.
-- Consistent feature ordering across fitted models.
-- Estimation of coefficient means, standard deviations, percentile intervals, and positive-coefficient frequencies.
-
-Seven categorical features had bootstrap percentile intervals entirely above zero:
+Some categorical features with bootstrap percentile intervals entirely above zero included:
 
 - `ca_1.0`
 - `ca_2.0`
@@ -214,39 +238,11 @@ Seven categorical features had bootstrap percentile intervals entirely above zer
 - `ca_3.0`
 - `slope_2.0`
 
-The intervals provide an indication of coefficient sampling variability under the chosen resampling procedure. They should not be treated as definitive statistical significance tests or evidence of causality.
+The initial coefficient bootstrap analysis used 300 resamples.
 
-The 300-resample analysis is exploratory; a larger number of resamples could provide more stable interval estimates.
+A regularisation sensitivity experiment also examined coefficient changes across different values of `C`.
 
-### 7. Regularisation Sensitivity Analysis
-
-The final analysis investigated how Logistic Regression coefficients changed across different regularisation strengths.
-
-The following values were evaluated:
-
-`C = [0.01, 0.1, 1, 10, 100]`
-
-The analysis examined:
-
-- Changes in coefficient magnitude.
-- Stability of coefficient direction.
-- Features whose coefficients changed sign.
-- The effect of stronger and weaker regularisation.
-
-Some feature coefficients maintained their direction across the tested values, while others changed direction.
-
-This analysis highlights the sensitivity of coefficient interpretation to regularisation and the possible influence of relationships between predictors.
-
-It is a coefficient sensitivity analysis, not an additional model-validation experiment.
-
-## Key Findings
-
-1. Logistic Regression provided stronger overall cross-validation performance than the Random Forest baseline on this dataset.
-2. The selected Logistic Regression model achieved a held-out ROC-AUC of approximately 0.966.
-3. The preprocessing pipeline handled missing values and scaling within the cross-validation workflow.
-4. Coefficient-based analysis provided an interpretable view of modelled feature associations.
-5. Bootstrap resampling revealed variation in coefficient estimates across training-set resamples.
-6. Regularisation sensitivity analysis demonstrated that coefficient direction and magnitude are not equally stable across all predictors.
+These experiments provide the foundation for the broader prediction and feature-importance stability investigation.
 
 ## Repository Structure
 
@@ -268,19 +264,38 @@ cardiovascular-risk-prediction/
 └── requirements.txt
 ```
 
-The raw dataset is excluded from version control through `.gitignore`.
+Additional notebooks will be introduced as the research experiments are implemented.
 
-## Technologies and Libraries
+Raw datasets are excluded from version control.
 
+## Technologies and Tools
+
+**Programming and data analysis**
 - Python
 - NumPy
 - Pandas
 - SciPy
+
+**Machine Learning**
 - Scikit-learn
+- Logistic Regression
+- Random Forest
+- XGBoost (planned)
+
+**Interpretability and Stability Analysis**
+- SHAP (planned)
+- Permutation Feature Importance
+- Bootstrap Resampling
+- Jaccard Similarity
+- Kendall's Tau
+
+**Visualisation**
 - Matplotlib
 - Seaborn
+
+**Development**
 - Jupyter Notebook
-- ucimlrepo
+- Git and GitHub
 
 ## Reproducibility
 
@@ -291,19 +306,19 @@ git clone https://github.com/divyamohan6388-droid/cardiovascular-risk-prediction
 cd cardiovascular-risk-prediction
 ```
 
-Create and activate a virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-On Windows:
+Activate it on Windows:
 
 ```bash
 venv\Scripts\activate
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -315,39 +330,35 @@ Launch Jupyter Notebook:
 jupyter notebook
 ```
 
-Run the notebooks in numerical order, beginning with dataset exploration.
-
-The raw dataset must be obtained from the UCI Machine Learning Repository and placed at:
+For the initial cardiovascular experiments, place the downloaded UCI dataset at:
 
 ```text
 data/raw/heart_disease_data.csv
 ```
 
+Run the existing notebooks in numerical order.
+
 ## Limitations
 
-This project has several limitations:
-
-- The dataset contains only 303 observations.
-- The analysis uses a single dataset subset.
-- The held-out test set is relatively small.
-- Internal validation does not establish generalisation to other hospitals or populations.
+- The initial cardiovascular dataset contains only 303 observations.
+- Current results are based on one dataset subset.
+- The initial held-out test set is relatively small.
+- Internal performance does not establish generalisation to independent clinical populations.
+- Feature associations do not establish causality.
 - Model coefficients can be sensitive to regularisation and correlated predictors.
-- Bootstrap intervals are based on a limited number of resamples.
-- The binary target represents recorded disease status, not future disease development.
-- The model has not undergone clinical validation or deployment.
+- Bootstrap-based uncertainty estimates depend on the resampling procedure.
+- The extended prediction-stability and multi-dataset experiments have not yet been completed.
+- No clinical validation or deployment has been performed.
 
-Consequently, the reported results should be understood as an exploratory machine learning analysis rather than evidence of clinical readiness.
+## Future Research Directions
 
-## Future Work
-
-Potential extensions include:
-
-- External validation using independent cardiovascular datasets.
-- Calibration analysis to assess the reliability of predicted probabilities.
-- Increasing bootstrap repetitions for more stable uncertainty estimates.
-- Further investigation of coefficient stability and predictor relationships.
-- Evaluation of model uncertainty and generalisation across different data distributions.
-- Improving reproducibility and documenting the complete experimental environment.
+- Complete bootstrap-based patient-level prediction stability experiments.
+- Quantify feature-ranking consistency across repeated training samples.
+- Compare model interpretation methods.
+- Investigate the relationship between sample size and model stability.
+- Extend experiments to additional clinical datasets.
+- Evaluate probability calibration and uncertainty.
+- Investigate external validation and cross-dataset generalisation.
 
 ## Author
 
@@ -355,10 +366,10 @@ Potential extensions include:
 
 Indian Institute of Technology Patna
 
-Research interests: Data Science, Statistics, Machine Learning, and Artificial Intelligence.
+Research interests: Data Science, Statistics, Machine Learning, Artificial Intelligence, and Reliable Clinical Machine Learning.
 
 GitHub: [divyamohan6388-droid](https://github.com/divyamohan6388-droid)
 
 ---
 
-*This is an independent undergraduate research-oriented project developed for educational and exploratory purposes. It is not a clinically validated diagnostic system.*
+*This project is an independent undergraduate research-oriented investigation for educational and empirical purposes. It is not a clinically validated diagnostic system.*
